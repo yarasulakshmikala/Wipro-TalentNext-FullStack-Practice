@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -33,15 +34,17 @@ public class StudentController {
 
     // Add student
     @PostMapping
-    public Student addStudent(@RequestBody Student student) {
+    public Student addStudent(@Valid @RequestBody Student student) {
         student.setStudentId(null);
         return studentRepository.save(student);
     }
 
     // Update student
     @PutMapping("/{id}")
-    public ResponseEntity<Student> updateStudent(@PathVariable Long id,
-                                                @RequestBody Student student) {
+    public ResponseEntity<Student> updateStudent(
+            @PathVariable Long id,
+            @Valid @RequestBody Student student) {
+
         return studentRepository.findById(id)
                 .map(existingStudent -> {
                     existingStudent.setStudentName(student.getStudentName());

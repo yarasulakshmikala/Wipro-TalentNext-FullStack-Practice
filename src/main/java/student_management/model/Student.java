@@ -6,6 +6,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
+
 @Entity
 public class Student {
 
@@ -13,9 +18,18 @@ public class Student {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long studentId;
 
+    @NotBlank(message = "Student name is required")
     private String studentName;
+
+    @NotBlank(message = "Department is required")
     private String department;
+
+    @NotBlank(message = "Email is required")
+    @Email(message = "Please enter a valid email address")
     private String email;
+
+    @Min(value = 0, message = "Marks cannot be less than 0")
+    @Max(value = 100, message = "Marks cannot be greater than 100")
     private double marks;
 
     public Student() {
