@@ -1,9 +1,18 @@
 
 package student_management.model;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
 public class Student {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long studentId;
+
     private String studentName;
     private String department;
     private String email;
@@ -12,9 +21,7 @@ public class Student {
     public Student() {
     }
 
-    public Student(Long studentId, String studentName,
-                   String department, String email,
-                   double marks) {
+    public Student(Long studentId, String studentName, String department, String email, double marks) {
         this.studentId = studentId;
         this.studentName = studentName;
         this.department = department;
