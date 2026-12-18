@@ -1,8 +1,8 @@
 
 package student_management.controller;
 
-import student_management.model.Student;
-import student_management.repository.StudentRepository;
+import student_management.dto.StudentDTO;
+import student_management.service.StudentService;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -16,56 +16,60 @@ import java.util.List;
 public class StudentController {
 
     @Autowired
-    private StudentRepository studentRepository;
+    private StudentService studentService;
 
     // Get all students
     @GetMapping
-    public List<Student> getAllStudents() {
-        return studentRepository.findAll();
+    public List<StudentDTO> getAllStudents() {
+        return studentService.getAllStudents();
     }
 
     // Get student by ID
     @GetMapping("/{id}")
-    public ResponseEntity<Student> getStudentById(@PathVariable Long id) {
-        return studentRepository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<StudentDTO> getStudentById(
+            @PathVariable Long id) {
+
+        StudentDTO student = studentService.getStudentById(id);
+
+        if (student == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(student);
     }
 
     // Add student
     @PostMapping
-    public Student addStudent(@Valid @RequestBody Student student) {
-        student.setStudentId(null);
-        return studentRepository.save(student);
+    public StudentDTO addStudent(@Valid @RequestBody StudentDTO dto) {
+        return studentService.addStudent(dto);
     }
 
     // Update student
     @PutMapping("/{id}")
-    public ResponseEntity<Student> updateStudent(
+    public ResponseEntity<StudentDTO> updateStudent(
             @PathVariable Long id,
-            @Valid @RequestBody Student student) {
+            @Valid @RequestBody StudentDTO dto) {
 
-        return studentRepository.findById(id)
-                .map(existingStudent -> {
-                    existingStudent.setStudentName(student.getStudentName());
-                    existingStudent.setDepartment(student.getDepartment());
-                    existingStudent.setEmail(student.getEmail());
-                    existingStudent.setMarks(student.getMarks());
+        StudentDTO updatedStudent =
+                studentService.updateStudent(id, dto);
 
-                    Student updatedStudent = studentRepository.save(existingStudent);
-                    return ResponseEntity.ok(updatedStudent);
-                })
-                .orElse(ResponseEntity.notFound().build());
+        if (updatedStudent == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok(updatedStudent);
     }
 
     // Delete student
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id) {
-        if (studentRepository.existsById(id)) {
-            studentRepository.deleteById(id);
+
+        boolean deleted = studentService.deleteStudent(id);
+
+        if (deleted) {
             return ResponseEntity.noContent().build();
-        } else {
-            return ResponseEntity.notFound().build();
         }
+
+        return ResponseEntity.notFound().build();
     }
 }
